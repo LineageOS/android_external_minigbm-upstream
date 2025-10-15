@@ -46,6 +46,7 @@ filegroup {
         "i915.c",
         "mediatek.c",
         "msm.c",
+        "nouveau.c",
         "rockchip.c",
         "staging.c",
         "vc4.c",
@@ -93,6 +94,7 @@ msm_cflags = [
     "-DHAS_DMABUF_SYSTEM_HEAP",
     "-DQCOM_DISABLE_COMPRESSED_NV12",
 ]
+nouveau_cflags = ["-DDRV_NOUVEAU"]
 
 mediatek_cflags = [
     "-DDRV_MEDIATEK",
@@ -128,6 +130,7 @@ cc_defaults {
         "intel": intel_cflags,
         "meson": meson_cflags,
         "msm": msm_cflags,
+        "nouveau": nouveau_cflags,
         "mt8186": mediatek_cflags + ["-DMTK_MT8186"],
         "mt8188": mediatek_cflags + ["-DMTK_MT8188G"],
         "mt8196": mediatek_cflags + ["-DMTK_MT8196"],
