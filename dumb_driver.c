@@ -190,15 +190,19 @@ INIT_DUMB_DRIVER(evdi)
 INIT_DUMB_DRIVER(komeda)
 INIT_DUMB_DRIVER(marvell)
 INIT_DUMB_DRIVER(meson)
-INIT_DUMB_DRIVER_WITH_NAME(nvidia, "nvidia-drm")
 INIT_DUMB_DRIVER(radeon)
 INIT_DUMB_DRIVER_WITH_NAME(sun4i_drm, "sun4i-drm")
 INIT_DUMB_DRIVER(synaptics)
 INIT_DUMB_DRIVER(udl)
 INIT_DUMB_DRIVER(vkms)
 
-#ifndef DRV_NOUVEAU
+#if !defined(DRV_NOUVEAU)
 INIT_DUMB_DRIVER(nouveau)
+#endif
+#ifndef DRV_NVMAP
+INIT_DUMB_DRIVER_WITH_NAME(nvidia, "nvidia-drm")
+#endif
+#if !defined(DRV_NOUVEAU) && !defined(DRV_NVMAP)
 INIT_DUMB_DRIVER(tegra)
 #endif
 #ifndef DRV_ROCKCHIP

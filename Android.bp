@@ -47,6 +47,7 @@ filegroup {
         "mediatek.c",
         "msm.c",
         "nouveau.c",
+        "nvmap.c",
         "rockchip.c",
         "staging.c",
         "vc4.c",
@@ -95,6 +96,7 @@ msm_cflags = [
     "-DQCOM_DISABLE_COMPRESSED_NV12",
 ]
 nouveau_cflags = ["-DDRV_NOUVEAU"]
+nvmap_cflags = ["-DDRV_NVMAP"]
 
 mediatek_cflags = [
     "-DDRV_MEDIATEK",
@@ -131,6 +133,7 @@ cc_defaults {
         "meson": meson_cflags,
         "msm": msm_cflags,
         "nouveau": nouveau_cflags,
+        "nvmap": nvmap_cflags,
         "mt8186": mediatek_cflags + ["-DMTK_MT8186"],
         "mt8188": mediatek_cflags + ["-DMTK_MT8188G"],
         "mt8196": mediatek_cflags + ["-DMTK_MT8196"],
@@ -199,6 +202,15 @@ cc_defaults {
         ":minigbm_core_files_upstream",
         ":minigbm_gralloc_common_files_upstream",
     ],
+
+    target: {
+        android: {
+            header_libs: select(soong_config_variable("minigbm_upstream", "platform"), {
+                "nvmap": ["device_kernel_headers"],
+                default: [],
+            }),
+        },
+    },
 }
 
 cc_defaults {
