@@ -816,6 +816,11 @@ static void *xe_bo_map(struct bo *bo, struct vma *vma, uint32_t map_flags)
 static void xe_clflush(void *start, size_t size)
 {
 	/* copy of i915_clflush() */
+#if !defined(__i386__) && !defined(__x86_64__)
+	(void)start;
+	(void)size;
+	return;
+#else
 	void *p = (void *)(((uintptr_t)start) & ~XE_CACHELINE_MASK);
 	void *end = (void *)((uintptr_t)start + size);
 
@@ -829,6 +834,7 @@ static void xe_clflush(void *start, size_t size)
 		p = (void *)((uintptr_t)p + XE_CACHELINE_SIZE);
 	}
 	__builtin_ia32_mfence();
+#endif
 }
 
 static int xe_bo_flush(struct bo *bo, struct mapping *mapping)

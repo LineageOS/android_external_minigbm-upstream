@@ -407,6 +407,11 @@ static int i915_align_dimensions(struct bo *bo, uint32_t format, uint32_t tiling
 
 static void i915_clflush(void *start, size_t size)
 {
+#if !defined(__i386__) && !defined(__x86_64__)
+	(void)start;
+	(void)size;
+	return;
+#else
 	void *p = (void *)(((uintptr_t)start) & ~I915_CACHELINE_MASK);
 	void *end = (void *)((uintptr_t)start + size);
 
@@ -420,6 +425,7 @@ static void i915_clflush(void *start, size_t size)
 		p = (void *)((uintptr_t)p + I915_CACHELINE_SIZE);
 	}
 	__builtin_ia32_mfence();
+#endif
 }
 
 static int i915_init(struct driver *drv)
