@@ -37,6 +37,16 @@
 static const uint32_t scanout_render_formats_32[] = { DRM_FORMAT_ARGB8888, DRM_FORMAT_XRGB8888,
 						      DRM_FORMAT_ABGR8888, DRM_FORMAT_XBGR8888 };
 
+/*
+ * 10-bit formats are opt-in: once they can be allocated, Codec2 software decoders
+ * switch their 10-bit output to P010 or RGBA_1010102, which the GPU then has to
+ * sample. Enable them only where the GPU and display support that.
+ */
+#ifdef DUMB_DRIVER_10BIT_FORMATS
+static const uint32_t scanout_render_formats_30[] = { DRM_FORMAT_ABGR2101010,
+						      DRM_FORMAT_ARGB2101010 };
+#endif
+
 static const uint32_t scanout_render_formats_24[] = { DRM_FORMAT_BGR888 };
 
 static const uint32_t scanout_render_formats_16[] = { DRM_FORMAT_RGB565 };
@@ -144,16 +154,26 @@ static int dumb_driver_init(struct driver *drv)
 
 	drv_add_combinations(drv, scanout_render_formats_32, ARRAY_SIZE(scanout_render_formats_32),
 			     &LINEAR_METADATA, BO_USE_RENDER_MASK | BO_USE_SCANOUT);
+#ifdef DUMB_DRIVER_10BIT_FORMATS
+	drv_add_combinations(drv, scanout_render_formats_30, ARRAY_SIZE(scanout_render_formats_30),
+			     &LINEAR_METADATA, BO_USE_RENDER_MASK | BO_USE_SCANOUT);
+#endif
 
 	if (!dumb_driver_probe(drv, 24))
 		drv_add_combinations(drv, scanout_render_formats_24,
 				     ARRAY_SIZE(scanout_render_formats_24), &LINEAR_METADATA,
 				     BO_USE_RENDER_MASK | BO_USE_SCANOUT);
 
-	if (!dumb_driver_probe(drv, 16))
+	if (!dumb_driver_probe(drv, 16)) {
 		drv_add_combinations(drv, scanout_render_formats_16,
 				     ARRAY_SIZE(scanout_render_formats_16), &LINEAR_METADATA,
 				     BO_USE_RENDER_MASK | BO_USE_SCANOUT);
+#ifdef DUMB_DRIVER_10BIT_FORMATS
+		/* P010 is NV12 with 16-bit samples: a 16 bpp dumb buffer. */
+		drv_add_combination(drv, DRM_FORMAT_P010, &LINEAR_METADATA,
+				    BO_USE_TEXTURE_MASK | BO_USE_SCANOUT | BO_USE_HW_VIDEO_DECODER);
+#endif
+	}
 
 	if (!dumb_driver_probe(drv, 8)) {
 		drv_add_combinations(drv, texture_only_formats, ARRAY_SIZE(texture_only_formats),
